@@ -1,0 +1,279 @@
+[
+  {
+    "id": "pool",
+    "op": "admission.pool",
+    "args": {
+      "pool": "studio",
+      "age_step": 2,
+      "borrow": 8
+    }
+  },
+  {
+    "id": "lane-background",
+    "op": "admission.lane",
+    "args": {
+      "pool": "studio",
+      "tenant": "background",
+      "weight": 32
+    }
+  },
+  {
+    "id": "lane-live",
+    "op": "admission.lane",
+    "args": {
+      "pool": "studio",
+      "tenant": "live",
+      "weight": 16
+    }
+  },
+  {
+    "id": "worker",
+    "op": "admission.certify",
+    "args": {
+      "worker": "node",
+      "pool": "studio",
+      "capacity": {
+        "cpu": 4,
+        "ram": 16,
+        "accelerator": 1
+      },
+      "capabilities": [
+        "render",
+        "encode"
+      ],
+      "expected": 0,
+      "active": true
+    }
+  },
+  {
+    "id": "background",
+    "op": "admission.submit",
+    "args": {
+      "job": "tiles",
+      "pool": "studio",
+      "tenant": "background",
+      "resources": {
+        "cpu": 4,
+        "ram": 16,
+        "accelerator": 1
+      },
+      "capability": "render",
+      "work": 8,
+      "priority": 1,
+      "resumable": true,
+      "at": 0
+    }
+  },
+  {
+    "id": "round1",
+    "op": "dispatch.tick",
+    "args": {
+      "pool": "studio",
+      "at": 1
+    }
+  },
+  {
+    "id": "initial",
+    "op": "dispatch.claim",
+    "args": {
+      "claim": "initial",
+      "worker": "node",
+      "certificate": 1,
+      "warrant": null,
+      "slice": 8
+    }
+  },
+  {
+    "id": "first-save",
+    "op": "execution.checkpoint",
+    "args": {
+      "lease": "initial",
+      "worker": "node",
+      "certificate": 1,
+      "at": 2,
+      "progress": 1,
+      "artifact": "tile-1"
+    }
+  },
+  {
+    "id": "urgent",
+    "op": "admission.submit",
+    "args": {
+      "job": "titles",
+      "pool": "studio",
+      "tenant": "live",
+      "resources": {
+        "cpu": 4,
+        "ram": 16,
+        "accelerator": 1
+      },
+      "capability": "encode",
+      "work": 2,
+      "priority": 8,
+      "resumable": false,
+      "at": 2
+    }
+  },
+  {
+    "id": "round3",
+    "op": "dispatch.tick",
+    "args": {
+      "pool": "studio",
+      "at": 3
+    }
+  },
+  {
+    "id": "continuity",
+    "op": "dispatch.warrant",
+    "args": {
+      "warrant": "continuity",
+      "pool": "studio",
+      "contract": "reserved-continuity",
+      "authority": "capacity_steward",
+      "expires": 6
+    }
+  },
+  {
+    "id": "transfer",
+    "op": "dispatch.warrant",
+    "args": {
+      "warrant": "transfer",
+      "pool": "studio",
+      "contract": "urgent-transfer",
+      "authority": "dispatch_commander",
+      "expires": 6
+    }
+  },
+  {
+    "id": "preserve",
+    "op": "dispatch.claim",
+    "args": {
+      "claim": "preserve",
+      "worker": "node",
+      "certificate": 1,
+      "warrant": "continuity",
+      "slice": 2
+    }
+  },
+  {
+    "id": "interrupt",
+    "op": "dispatch.claim",
+    "args": {
+      "claim": "interrupt",
+      "worker": "node",
+      "certificate": 1,
+      "warrant": "transfer",
+      "slice": 2
+    }
+  },
+  {
+    "id": "old-worker",
+    "op": "execution.ack",
+    "args": {
+      "lease": "initial",
+      "worker": "node",
+      "certificate": 1,
+      "at": 4,
+      "output": {
+        "asset": "old-worker"
+      }
+    }
+  },
+  {
+    "id": "urgent-finish",
+    "op": "execution.ack",
+    "args": {
+      "lease": "interrupt",
+      "worker": "node",
+      "certificate": 1,
+      "at": 5,
+      "output": {
+        "asset": "urgent-finish"
+      }
+    }
+  },
+  {
+    "id": "round6",
+    "op": "dispatch.tick",
+    "args": {
+      "pool": "studio",
+      "at": 6
+    }
+  },
+  {
+    "id": "resume",
+    "op": "dispatch.claim",
+    "args": {
+      "claim": "resume",
+      "worker": "node",
+      "certificate": 1,
+      "warrant": null,
+      "slice": 3
+    }
+  },
+  {
+    "id": "second-save",
+    "op": "execution.checkpoint",
+    "args": {
+      "lease": "resume",
+      "worker": "node",
+      "certificate": 1,
+      "at": 8,
+      "progress": 3,
+      "artifact": "tile-3"
+    }
+  },
+  {
+    "id": "reap",
+    "op": "execution.reap",
+    "args": {
+      "pool": "studio",
+      "at": 10
+    }
+  },
+  {
+    "id": "late-worker",
+    "op": "execution.ack",
+    "args": {
+      "lease": "resume",
+      "worker": "node",
+      "certificate": 1,
+      "at": 10,
+      "output": {
+        "asset": "late-worker"
+      }
+    }
+  },
+  {
+    "id": "round10",
+    "op": "dispatch.tick",
+    "args": {
+      "pool": "studio",
+      "at": 10
+    }
+  },
+  {
+    "id": "recover",
+    "op": "dispatch.claim",
+    "args": {
+      "claim": "recover",
+      "worker": "node",
+      "certificate": 1,
+      "warrant": null,
+      "slice": 5
+    }
+  },
+  {
+    "id": "tiles-finish",
+    "op": "execution.ack",
+    "args": {
+      "lease": "recover",
+      "worker": "node",
+      "certificate": 1,
+      "at": 15,
+      "output": {
+        "asset": "tiles-finish"
+      }
+    }
+  }
+]

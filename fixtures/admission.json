@@ -1,0 +1,67 @@
+[
+  {
+    "id": "pool",
+    "op": "admission.pool",
+    "args": {
+      "pool": "studio",
+      "age_step": 2,
+      "borrow": 8
+    }
+  },
+  {
+    "id": "lane-background",
+    "op": "admission.lane",
+    "args": {
+      "pool": "studio",
+      "tenant": "background",
+      "weight": 32
+    }
+  },
+  {
+    "id": "lane-live",
+    "op": "admission.lane",
+    "args": {
+      "pool": "studio",
+      "tenant": "live",
+      "weight": 16
+    }
+  },
+  {
+    "id": "worker",
+    "op": "admission.certify",
+    "args": {
+      "worker": "node",
+      "pool": "studio",
+      "capacity": {
+        "cpu": 4,
+        "ram": 16,
+        "accelerator": 1
+      },
+      "capabilities": [
+        "render",
+        "encode"
+      ],
+      "expected": 0,
+      "active": true
+    }
+  },
+  {
+    "id": "background",
+    "op": "admission.submit",
+    "args": {
+      "job": "tiles",
+      "pool": "studio",
+      "tenant": "background",
+      "resources": {
+        "cpu": 4,
+        "ram": 16,
+        "accelerator": 1
+      },
+      "capability": "render",
+      "work": 8,
+      "priority": 1,
+      "resumable": true,
+      "at": 0
+    }
+  }
+]

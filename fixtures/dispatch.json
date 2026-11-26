@@ -1,0 +1,104 @@
+[
+  {
+    "id": "round1",
+    "op": "dispatch.tick",
+    "args": {
+      "pool": "studio",
+      "at": 1
+    }
+  },
+  {
+    "id": "initial",
+    "op": "dispatch.claim",
+    "args": {
+      "claim": "initial",
+      "worker": "node",
+      "certificate": 1,
+      "warrant": null,
+      "slice": 8
+    }
+  },
+  {
+    "id": "first-save",
+    "op": "execution.checkpoint",
+    "args": {
+      "lease": "initial",
+      "worker": "node",
+      "certificate": 1,
+      "at": 2,
+      "progress": 1,
+      "artifact": "tile-1"
+    }
+  },
+  {
+    "id": "urgent",
+    "op": "admission.submit",
+    "args": {
+      "job": "titles",
+      "pool": "studio",
+      "tenant": "live",
+      "resources": {
+        "cpu": 4,
+        "ram": 16,
+        "accelerator": 1
+      },
+      "capability": "encode",
+      "work": 2,
+      "priority": 8,
+      "resumable": false,
+      "at": 2
+    }
+  },
+  {
+    "id": "round3",
+    "op": "dispatch.tick",
+    "args": {
+      "pool": "studio",
+      "at": 3
+    }
+  },
+  {
+    "id": "continuity",
+    "op": "dispatch.warrant",
+    "args": {
+      "warrant": "continuity",
+      "pool": "studio",
+      "contract": "reserved-continuity",
+      "authority": "capacity_steward",
+      "expires": 6
+    }
+  },
+  {
+    "id": "transfer",
+    "op": "dispatch.warrant",
+    "args": {
+      "warrant": "transfer",
+      "pool": "studio",
+      "contract": "urgent-transfer",
+      "authority": "dispatch_commander",
+      "expires": 6
+    }
+  },
+  {
+    "id": "preserve",
+    "op": "dispatch.claim",
+    "args": {
+      "claim": "preserve",
+      "worker": "node",
+      "certificate": 1,
+      "warrant": "continuity",
+      "slice": 2
+    }
+  },
+  {
+    "id": "interrupt",
+    "op": "dispatch.claim",
+    "args": {
+      "claim": "interrupt",
+      "worker": "node",
+      "certificate": 1,
+      "warrant": "transfer",
+      "slice": 2
+    }
+  }
+]
