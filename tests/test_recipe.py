@@ -13,15 +13,15 @@ class RecipeTest(unittest.TestCase):
     def test_stage_can_only_use_completed_prerequisite(self):
         self.through("worker")
         stage = {"requires": [], "capability": "encode", "work": 1, "resources": existing.vector()}
-        self.action("recipe.define", recipe="draft", stages={"prepare": stage, "render": {**stage, "requires": ["prepare"]}})
-        self.action("recipe.run", recipe="draft", stage="prepare", job="input", inputs={}, pool="studio", tenant="live", at=0)
+        self.action("recipe.define", recipe="draft", stages={"aaa-render": {**stage, "requires": ["z-prepare"]}, "z-prepare": stage})
+        self.action("recipe.run", recipe="draft", stage="z-prepare", job="input", inputs={}, pool="studio", tenant="live", at=0)
         self.tick(1)
         self.claim("prepare")
         self.action("execution.ack", lease="prepare", worker="node", certificate=1, at=2, output={"shape": "wide"})
         parent = self.action("recipe.collect", job="input")
-        admitted = self.action("recipe.run", recipe="draft", stage="render", job="output", inputs={"prepare": "input"},
+        admitted = self.action("recipe.run", recipe="draft", stage="aaa-render", job="output", inputs={"z-prepare": "input"},
                                pool="studio", tenant="live", at=2)
-        self.assertEqual(admitted["inputs"]["prepare"]["checksum"], parent["checksum"])
+        self.assertEqual(admitted["inputs"]["z-prepare"]["checksum"], parent["checksum"])
         self.tick(3)
         self.claim("render")
         self.action("execution.ack", lease="render", worker="node", certificate=1, at=4, output={"frame": "draft"})

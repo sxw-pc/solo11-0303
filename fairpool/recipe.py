@@ -28,10 +28,17 @@ def define(db, args):
         keys(source, ("requires", "capability", "resources", "work"))
         require(isinstance(source["requires"], list), "requires must be a list")
         required = [token(item) for item in source["requires"]]
-        require(set(required) <= stages.keys() and len(set(required)) == len(required),
-                "stages must declare previous distinct prerequisites")
+        require(set(required) <= definitions.keys() and len(set(required)) == len(required),
+                "stages must declare distinct prerequisites that exist")
         stages[name] = {"requires": sorted(required), "capability": token(source["capability"]),
                         "resources": admission.vector(source["resources"]), "work": integer(source["work"], 1)}
+    pending = set(stages)
+    done = set()
+    while pending:
+        ready = {stage for stage in pending if set(stages[stage]["requires"]) <= done}
+        require(bool(ready), "recipe dependency cycle")
+        pending -= ready
+        done.update(ready)
     checksum = digest(stages)
     db.execute("INSERT INTO recipes VALUES (?,?,?)", (identity, encode(stages), checksum))
     return {"recipe": identity, "checksum": checksum, "stages": sorted(stages)}
