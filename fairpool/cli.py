@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import sys
 
-from . import admission, dispatch, execution
+from . import admission, composite, dispatch, execution
 from .store import Desk, Rejected
 
-MODULES = (admission, dispatch, execution)
+MODULES = (admission, dispatch, execution, composite)
 
 
 def load(path):
